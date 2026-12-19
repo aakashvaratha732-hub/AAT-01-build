@@ -45,6 +45,27 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Fetch libaat01_llama.so from Release if missing
+        run: |
+          PROJ_DIR="AAT-01"
+          if [ -d "AAT-01/AAT-01/app" ]; then
+            PROJ_DIR="AAT-01/AAT-01"
+          fi
+          SO_DIR="$PROJ_DIR/app/src/main/jniLibs/arm64-v8a"
+          SO_PATH="$SO_DIR/libaat01_llama.so"
+          if [ ! -f "$SO_PATH" ]; then
+            mkdir -p "$SO_DIR"
+            curl -fL "https://github.com/aakashvaratha732-hub/AAT-01-build/releases/download/jni-v1/libaat01_llama-arm64-v8a.1.zip" -o /tmp/so.zip
+            unzip -o /tmp/so.zip -d /tmp/so_ext
+            FOUND_SO=$(find /tmp/so_ext -name "*.so" | head -n 1)
+            if [ -z "$FOUND_SO" ]; then
+              echo "ERROR: No .so found inside release zip"
+              ls -la /tmp/so_ext || true
+              exit 1
+            fi
+            cp "$FOUND_SO" "$SO_PATH"
+          fi
+
       - name: Verify libaat01_llama.so in jniLibs
         run: |
           PROJ_DIR="AAT-01"
