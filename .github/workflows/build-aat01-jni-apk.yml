@@ -83,6 +83,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
       - name: Assemble Debug APK
         run: |
@@ -98,9 +100,9 @@ jobs:
           cd "$PROJ_DIR"
           if [ -f "./gradlew" ]; then
             chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
+            ./gradlew assembleDebug --no-configuration-cache --stacktrace
           else
-            gradle assembleDebug --stacktrace
+            gradle assembleDebug --no-configuration-cache --stacktrace
           fi
 
       - name: Verify .so is packed inside APK
