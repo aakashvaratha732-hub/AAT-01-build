@@ -81,15 +81,27 @@ jobs:
           ls -lh "$SO_PATH"
           file "$SO_PATH" | grep -qiE "ELF 64-bit.*aarch64|ARM aarch64"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Assemble Debug APK
         run: |
           PROJ_DIR="AAT-01"
           if [ -d "AAT-01/AAT-01/app" ]; then
             PROJ_DIR="AAT-01/AAT-01"
           fi
+          if [ ! -f "$PROJ_DIR/build.gradle" ] && [ ! -f "$PROJ_DIR/build.gradle.kts" ]; then
+            FOUND_GRADLE=$(find . -maxdepth 4 -name "build.gradle*" | head -n 1)
+            echo "DEBUG build.gradle search: $FOUND_GRADLE"
+            ls -la "$PROJ_DIR" || true
+          fi
           cd "$PROJ_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          if [ -f "./gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - name: Verify .so is packed inside APK
         run: |
